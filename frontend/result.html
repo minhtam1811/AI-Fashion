@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Outfit Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e6a6c6, #efd8a0);
+        }
+
+        .container {
+            width: 900px;
+            background: #f2f2f2;
+            padding: 50px;
+            border-radius: 50px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .outfit {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-bottom: 30px;
+        }
+
+        .item {
+            text-align: center;
+        }
+
+        .item h3 {
+            margin-bottom: 10px;
+            font-style: italic;
+            color: #555;
+        }
+
+        .outfit img {
+            width: 180px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            background-color: #ddd;
+            /* Màu nền chờ load ảnh */
+        }
+
+        .item-desc {
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #d86888;
+            max-width: 180px;
+        }
+
+        /* Khung hiển thị lời giải thích của AI (Mới thêm) */
+        .reason-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+            margin-bottom: 30px;
+            border-left: 5px solid #e6a9b9;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            font-size: 15px;
+            line-height: 1.5;
+            color: #444;
+        }
+
+        .reload {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            background: #e6a9b9;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .reload:hover {
+            background: #ff6f9f;
+            color: white;
+        }
+
+        .reload:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            color: #666;
+        }
+
+        .context {
+            margin: -18px 0 25px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .links {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .links a {
+            color: #d86888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="title">✨ AI Outfit Suggestion ✨</div>
+        <div class="context" id="context-line"></div>
+
+        <div class="outfit">
+            <div class="item">
+                <h3>Top</h3>
+                <img id="top" src="" alt="Top Item">
+                <div class="item-desc" id="top-desc">...</div>
+            </div>
+
+            <div class="item">
+                <h3>Bottom</h3>
+                <img id="bottom" src="" alt="Bottom Item">
+                <div class="item-desc" id="bottom-desc">...</div>
+            </div>
+
+            <div class="item">
+                <h3>Shoes</h3>
+                <img id="shoes" src="" alt="Shoes Item">
+                <div class="item-desc" id="shoes-desc">...</div>
+            </div>
+        </div>
+
+        <div class="reason-box" id="ai-reason-box" style="display: none;">
+            <strong style="color: #d86888;">💡 AI Stylist:</strong>
+            <span id="reason-text">Thinking...</span>
+        </div>
+
+        <button class="reload" id="reload-btn" onclick="loadOutfit()">Try Another Outfit</button>
+        <div class="links">
+            <a href="input.html">← Chọn lại</a>
+            <a href="wardrobe.html">Tủ đồ của tôi</a>
+        </div>
+    </div>
+
+    <script>
+        let lastIds = [];
+
+        function setLoading(on) {
+            const btn = document.getElementById("reload-btn");
+            btn.disabled = on;
+            btn.innerText = on ? "⏳ AI đang chọn đồ trong tủ của bạn..." : "Try Another Outfit";
+        }
+
+        async function loadOutfit() {
+            const ctx = JSON.parse(localStorage.getItem("outfitContext") || "null");
+            if (!ctx) {
+                window.location.href = "input.html";
+                return;
+            }
+            const reasonBox = document.getElementById("ai-reason-box");
+            reasonBox.style.display = "none";
+            setLoading(true);
+
+            try {
+                const res = await fetch("/api/recommend", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ...ctx, avoid_ids: lastIds })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Lỗi không xác định");
+
+                lastIds = [];
+                for (const slot of ["top", "bottom", "shoes"]) {
+                    const item = data.outfit[slot];
+                    document.getElementById(slot).src = item.image_url;
+                    document.getElementById(slot + "-desc").innerText = item.name || item.item_type;
+                    lastIds.push(item.id);
+                }
+                document.getElementById("context-line").innerText =
+                    `${ctx.weather}${ctx.temperature != null ? " " + Math.round(ctx.temperature) + "°C" : ""}`
+                    + ` · ${ctx.mood} · ${ctx.event}`;
+                document.getElementById("reason-text").innerText = data.reason;
+                reasonBox.style.display = "block";
+            } catch (err) {
+                document.getElementById("reason-text").innerText = "❌ " + err.message;
+                reasonBox.style.display = "block";
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadOutfit();
+    </script>
+
+</body>
+
+</html>

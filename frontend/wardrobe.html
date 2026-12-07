@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Wardrobe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 16px;
+            background: linear-gradient(135deg, #e6a6c6, #efd8a0);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #f2f2f2;
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 30px;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 30px;
+            background: #e6a9b9;
+            font-size: 15px;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #ff6f9f;
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: none;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            background: #ff6f9f;
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #ddd;
+        }
+
+        .card .body {
+            padding: 12px;
+            font-size: 13px;
+            color: #555;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .card .name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .card .row {
+            display: flex;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        .card select {
+            flex: 1;
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .card .del {
+            border: none;
+            background: #ffe0e0;
+            color: #c33;
+            border-radius: 10px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 40px;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👚 Tủ đồ của tôi</h1>
+            <a class="btn" href="upload.html">+ Thêm đồ</a>
+            <a class="btn" href="input.html">✨ Gợi ý outfit</a>
+            <a class="btn" href="index.html">Trang chủ</a>
+        </div>
+
+        <div class="tabs" id="tabs"></div>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <script>
+        const CATS = { all: "Tất cả", top: "Áo", bottom: "Quần/Váy", shoes: "Giày", other: "Khác" };
+        let items = [];
+        let current = "all";
+
+        function esc(t) {
+            const d = document.createElement("div");
+            d.innerText = t ?? "";
+            return d.innerHTML;
+        }
+
+        function renderTabs() {
+            document.getElementById("tabs").innerHTML = Object.entries(CATS).map(([k, v]) => {
+                const n = k === "all" ? items.length : items.filter(i => i.category === k).length;
+                return `<button class="tab ${k === current ? "active" : ""}" onclick="current='${k}';render()">${v} (${n})</button>`;
+            }).join("");
+        }
+
+        function render() {
+            renderTabs();
+            const grid = document.getElementById("grid");
+            const shown = current === "all" ? items : items.filter(i => i.category === current);
+            if (shown.length === 0) {
+                grid.innerHTML = `<div class="empty">Chưa có món nào. Hãy bấm "+ Thêm đồ" nhé!</div>`;
+                return;
+            }
+            grid.innerHTML = shown.map(i => `
+                <div class="card">
+                    <img src="${esc(i.image_url)}" alt="${esc(i.name)}">
+                    <div class="body">
+                        <div class="name">${esc(i.name)}</div>
+                        <div>${esc(i.color)} · ${esc(i.style)} · ${esc(i.warmth)}</div>
+                        <div class="row">
+                            <select onchange="changeCategory(${i.id}, this.value)">
+                                ${["top", "bottom", "shoes", "other"].map(c =>
+                `<option value="${c}" ${c === i.category ? "selected" : ""}>${CATS[c]}</option>`).join("")}
+                            </select>
+                            <button class="del" onclick="removeItem(${i.id})">Xoá</button>
+                        </div>
+                    </div>
+                </div>`).join("");
+        }
+
+        async function load() {
+            try {
+                const res = await fetch("/api/wardrobe");
+                items = await res.json();
+                render();
+            } catch (e) {
+                document.getElementById("grid").innerHTML =
+                    `<div class="empty">❌ Không kết nối được server. Hãy chạy: uvicorn main:app --reload</div>`;
+            }
+        }
+
+        async function changeCategory(id, category) {
+            const res = await fetch(`/api/wardrobe/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ category })
+            });
+            if (res.ok) {
+                const updated = await res.json();
+                items = items.map(i => i.id === id ? updated : i);
+                render();
+            } else {
+                alert("Không đổi được loại đồ");
+            }
+        }
+
+        async function removeItem(id) {
+            if (!confirm("Xoá món này khỏi tủ đồ?")) return;
+            const res = await fetch(`/api/wardrobe/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                items = items.filter(i => i.id !== id);
+                render();
+            }
+        }
+
+        load();
+    </script>
+</body>
+
+</html>

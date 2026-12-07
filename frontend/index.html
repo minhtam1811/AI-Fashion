@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Fashion Stylist</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e6a6c6, #efd8a0);
+        }
+
+        .container {
+            background: #f2f2f2;
+            padding: 60px 40px;
+            border-radius: 60px;
+            width: 600px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 40px;
+            color: #333;
+        }
+
+        button {
+            width: 85%;
+            padding: 20px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 40px;
+            background: #e6a9b9;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            color: #333;
+        }
+
+        button:hover {
+            background: #ff6f9f;
+            color: white;
+            transform: scale(1.03);
+
+        }
+
+        p {
+            margin-top: 30px;
+            font-size: 16px;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>👗 AI Fashion Stylist</h1>
+
+        <button onclick="window.location.href='input.html'">Get Outfit Recommendation</button>
+
+        <button onclick="window.location.href='upload.html'">Upload Your Clothes</button>
+
+        <button onclick="window.location.href='wardrobe.html'">My Wardrobe</button>
+
+        <p>Let AI help you choose the perfect outfit</p>
+
+    </div>
+
+</body>
+
+</html>

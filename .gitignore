@@ -1,0 +1,18 @@
+# Bí mật — không bao giờ commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Dữ liệu chạy thật (DB + ảnh người dùng upload)
+*.db
+images/wardrobe/
+images/temp/
+
+# Hệ điều hành / IDE
+.DS_Store
+.idea/
+.vscode/

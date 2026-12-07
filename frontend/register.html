@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(135deg, #e6a6c6, #efd8a0);
+
+        }
+
+        /* khung trắng */
+
+        .container {
+
+            background: #f3f3f3;
+            padding: 80px 90px;
+            border-radius: 60px;
+            width: 600px;
+
+        }
+
+        /* nhóm input */
+
+        .form-group {
+
+            margin-bottom: 40px;
+
+        }
+
+        label {
+
+            font-size: 22px;
+            font-weight: 500;
+
+        }
+
+        /* input */
+
+        input {
+
+            width: 100%;
+            margin-top: 10px;
+            padding: 20px;
+
+            border: none;
+            outline: none;
+
+            border-radius: 35px;
+
+            background: #e5a9bb;
+
+            font-size: 18px;
+
+        }
+
+        /* nút đăng ký */
+
+        .btn {
+
+            margin-top: 10px;
+
+            display: block;
+
+            width: 60%;
+            margin-left: auto;
+            margin-right: auto;
+
+            padding: 16px;
+
+            border: none;
+
+            border-radius: 35px;
+
+            background: #e5a9bb;
+
+            font-size: 20px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+        }
+
+        .btn:hover {
+
+            transform: scale(1.05);
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" placeholder="Nhập email">
+        </div>
+
+        <div class="form-group">
+            <label>Mật Khẩu:</label>
+            <input type="password" placeholder="Nhập mật khẩu">
+        </div>
+
+        <button class="btn">Tạo tài khoản</button>
+
+    </div>
+
+</body>
+
+</html>
